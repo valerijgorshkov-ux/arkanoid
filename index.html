@@ -19,78 +19,79 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <style>
-header{text-align:center;padding:22px 16px 8px}
-h1{font:400 clamp(26px,6vw,40px)/1.05 'Press Start 2P',monospace;margin:0;letter-spacing:1px;text-shadow:4px 4px 0 rgba(0,0,0,.25)}
-header p{margin:10px 0 0;color:var(--soft)}
+body{min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 16px;padding:10px 16px 6px;text-align:center}
+h1{font:400 clamp(20px,3.2vw,28px)/1.1 'Press Start 2P',monospace;margin:0;text-shadow:3px 3px 0 rgba(0,0,0,.25)}
+header p{margin:0;color:var(--soft);font-size:15px}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;align-items:center;width:100%;max-width:1240px;margin:0 auto;padding:0 16px 12px}
+.panel{background:rgba(0,0,0,.2);border-radius:16px;padding:18px 20px}
+.panel h3{margin:0 0 10px;font-size:18px}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.panel li{display:flex;gap:10px;align-items:center;color:var(--soft);font-size:15px;line-height:1.4}
+.panel li b{color:#fff;font-weight:600}
+.cap{flex:none;width:40px;height:20px;border-radius:10px;display:grid;place-items:center;font:400 10px 'Press Start 2P',monospace;color:#1a1530}
+kbd{font:600 13px Rubik;background:rgba(0,0,0,.25);padding:1px 6px;border-radius:6px;color:#fff;white-space:nowrap}
+.cab{background:var(--cab);border-radius:20px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.28),inset 0 0 0 3px #2c2a4a}
+.hud{display:flex;justify-content:space-between;gap:10px;padding:2px 6px 8px;font-size:13px;color:#c9c6e8}
+.hud b{display:block;font:400 13px/1.4 'Press Start 2P',monospace;color:#fff}
+.hud .lv b{color:var(--acc)}
+.screen{position:relative;width:min(480px,calc(100vw - 52px),max(260px,calc((100dvh - 190px)*.75)));aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:rgba(14,12,32,.78);cursor:pointer}
+#ov[hidden]{display:none}
+#ov h2{font:400 clamp(16px,4vw,24px)/1.3 'Press Start 2P',monospace;margin:0;color:var(--acc)}
+#ov p{margin:0;max-width:28ch;color:#e6e4ff;font-size:15px}
+#ov button{background:var(--acc);color:#2a1a00;font-size:17px;padding:0 28px}
+.bar{display:flex;gap:8px;justify-content:center;padding-top:8px;flex-wrap:wrap}
+.bar button{background:#2c2a4a;color:#fff;min-height:40px;font-size:14px}
+@media(max-width:899px){
+ .wrap{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start}
+ .cab{order:-1}
+ .panel{width:100%;max-width:520px}
+}
 </style>
 <header>
   <h1>Арканоид</h1>
   <p>Играйте прямо в браузере — без регистрации и установки</p>
 </header>
-
-<style>
-.cab{max-width:540px;margin:10px auto 0;background:var(--cab);border-radius:22px;padding:12px;box-shadow:0 14px 0 rgba(0,0,0,.28),inset 0 0 0 3px #2c2a4a}
-.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:4px 8px 10px;font-size:14px;color:#c9c6e8}
-.hud b{display:block;font:400 14px/1.4 'Press Start 2P',monospace;color:#fff}
-.hud .lv b{color:var(--acc)}
-.screen{position:relative;margin:auto;width:min(100%,480px,max(280px,calc((100dvh - 250px)*.75)));aspect-ratio:3/4;border-radius:10px;overflow:hidden}
-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
-#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(14,12,32,.78);cursor:pointer}
-#ov[hidden]{display:none}
-#ov h2{font:400 clamp(18px,5vw,26px)/1.3 'Press Start 2P',monospace;margin:0;color:var(--acc)}
-#ov p{margin:0;max-width:30ch;color:#e6e4ff}
-#ov button{background:var(--acc);color:#2a1a00;font-size:17px;padding:0 28px}
-.bar{display:flex;gap:8px;justify-content:center;padding-top:12px;flex-wrap:wrap}
-.bar button{background:#2c2a4a;color:#fff}
-</style>
-<main>
-<div class="cab">
-  <div class="hud">
-    <div>Счёт<b id="hScore">0</b></div>
-    <div>Рекорд<b id="hBest">0</b></div>
-    <div class="lv">Уровень<b id="hLevel">1</b></div>
-    <div>Жизни<b id="hLives">3</b></div>
-  </div>
-  <div class="screen">
-    <canvas id="cv" aria-label="Игровое поле арканоида"></canvas>
-    <div id="ov">
-      <h2 id="ovT">Арканоид</h2>
-      <p id="ovP">Мышь или палец — двигать ракетку. Клик, тап или пробел — запустить мяч.</p>
-      <button id="ovB" type="button">Играть</button>
-    </div>
-  </div>
-  <div class="bar">
-    <button id="bPause" type="button">Пауза</button>
-    <button id="bSound" type="button">Звук: вкл</button>
-    <button id="bNew" type="button">Новая игра</button>
-  </div>
-</div>
-</main>
-
-<style>
-.info{max-width:900px;margin:34px auto 0;padding:0 16px 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
-.info h3{margin:0 0 8px;font-size:19px}
-.info ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.info li{display:flex;gap:10px;align-items:center;color:var(--soft)}
-.info li b{color:#fff;font-weight:600}
-.cap{flex:none;width:40px;height:20px;border-radius:10px;display:grid;place-items:center;font:400 10px 'Press Start 2P',monospace;color:#1a1530}
-kbd{font:600 13px Rubik;background:rgba(0,0,0,.22);padding:2px 7px;border-radius:6px;color:#fff}
-</style>
-<section class="info">
-  <div>
+<main class="wrap">
+  <section class="panel">
     <h3>Как играть</h3>
     <ul>
       <li><span><b>Ракетка</b> — мышь, палец или <kbd>←</kbd> <kbd>→</kbd> (<kbd>A</kbd> <kbd>D</kbd>)</span></li>
       <li><span><b>Запуск мяча и лазер</b> — клик, тап или <kbd>Пробел</kbd></span></li>
       <li><span><b>Пауза</b> — <kbd>P</kbd> или <kbd>Esc</kbd></span></li>
-      <li><span>Чем ближе к краю ракетки попадает мяч, тем круче он отлетает. Золотые блоки не разбиваются.</span></li>
+      <li><span>Чем ближе к краю ракетки попадает мяч, тем круче он отлетает.</span></li>
+      <li><span>Кирпичи с рамкой выдерживают 2–3 удара, золотые не разбиваются.</span></li>
+      <li><span>После 6-го уровня — новый круг, мяч быстрее.</span></li>
     </ul>
+  </section>
+  <div class="cab">
+    <div class="hud">
+      <div>Счёт<b id="hScore">0</b></div>
+      <div>Рекорд<b id="hBest">0</b></div>
+      <div class="lv">Уровень<b id="hLevel">1</b></div>
+      <div>Жизни<b id="hLives">3</b></div>
+    </div>
+    <div class="screen">
+      <canvas id="cv" aria-label="Игровое поле арканоида"></canvas>
+      <div id="ov">
+        <h2 id="ovT">Арканоид</h2>
+        <p id="ovP">Мышь или палец — двигать ракетку. Клик, тап или пробел — запустить мяч.</p>
+        <button id="ovB" type="button">Играть</button>
+      </div>
+    </div>
+    <div class="bar">
+      <button id="bPause" type="button">Пауза</button>
+      <button id="bSound" type="button">Звук: вкл</button>
+      <button id="bNew" type="button">Новая игра</button>
+    </div>
   </div>
-  <div>
+  <section class="panel">
     <h3>Бонусы из кирпичей</h3>
     <ul id="capList"></ul>
-  </div>
-</section>
+  </section>
+</main>
 
 <script>
 {
